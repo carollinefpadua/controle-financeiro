@@ -3,6 +3,7 @@ import { Modal } from 'bootstrap';
 import SummaryCards from './components/SummaryCards';
 import TransactionTable from './components/TransactionTable';
 import TransactionFormModal from './components/TransactionFormModal';
+import DeleteConfirmModal from './components/DeleteConfirmModal';
 import api from './services/api';
 
 function App() {
@@ -10,7 +11,9 @@ function App() {
   const [resumo, setResumo] = useState({ receitas: 0, despesas: 0, saldo: 0 });
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
   const [lancamentoEditando, setLancamentoEditando] = useState(null);
+  const [lancamentoExcluindo, setLancamentoExcluindo] = useState(null);
   const [erro, setErro] = useState('');
 
   const carregarDados = useCallback(async () => {
@@ -74,6 +77,30 @@ function App() {
     }
   }
 
+  function abrirExclusao(lancamento) {
+    setLancamentoExcluindo(lancamento);
+    Modal.getOrCreateInstance(document.getElementById('modalExclusao')).show();
+  }
+
+  async function excluirLancamento() {
+    if (!lancamentoExcluindo) {
+      return;
+    }
+
+    try {
+      setExcluindo(true);
+      setErro('');
+      await api.delete(`/lancamentos/${lancamentoExcluindo.id}`);
+      Modal.getOrCreateInstance(document.getElementById('modalExclusao')).hide();
+      setLancamentoExcluindo(null);
+      await carregarDados();
+    } catch (error) {
+      setErro(error.response?.data?.erro || 'Nao foi possivel excluir o lancamento.');
+    } finally {
+      setExcluindo(false);
+    }
+  }
+
   return (
     <main className="app-shell">
       <div className="container py-4">
@@ -102,7 +129,11 @@ function App() {
           {carregando ? (
             <div className="text-center text-secondary py-5">Carregando lancamentos...</div>
           ) : (
-            <TransactionTable lancamentos={lancamentos} onEdit={abrirEdicao} />
+            <TransactionTable
+              lancamentos={lancamentos}
+              onEdit={abrirEdicao}
+              onDelete={abrirExclusao}
+            />
           )}
         </section>
       </div>
@@ -119,6 +150,11 @@ function App() {
         lancamento={lancamentoEditando}
         onSubmit={atualizarLancamento}
         submitting={salvando}
+      />
+      <DeleteConfirmModal
+        lancamento={lancamentoExcluindo}
+        onConfirm={excluirLancamento}
+        deleting={excluindo}
       />
     </main>
   );

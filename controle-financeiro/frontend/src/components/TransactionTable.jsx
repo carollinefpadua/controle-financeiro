@@ -1,6 +1,6 @@
 import { formatarData, formatarMoeda } from '../utils/formatters';
 
-function TransactionTable({ lancamentos }) {
+function TransactionTable({ lancamentos, onEdit }) {
   return (
     <div className="table-responsive transaction-table">
       <table className="table table-hover align-middle mb-0">
@@ -33,7 +33,15 @@ function TransactionTable({ lancamentos }) {
                   </span>
                 </td>
                 <td>{formatarData(lancamento.data_lancamento)}</td>
-                <td className="text-end text-secondary">Disponivel em breve</td>
+                <td className="text-end">
+                  <button
+                    className="btn btn-sm btn-outline-primary"
+                    type="button"
+                    onClick={() => onEdit(lancamento)}
+                  >
+                    Editar
+                  </button>
+                </td>
               </tr>
             ))
           )}

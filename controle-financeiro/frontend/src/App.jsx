@@ -10,6 +10,7 @@ function App() {
   const [resumo, setResumo] = useState({ receitas: 0, despesas: 0, saldo: 0 });
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
+  const [lancamentoEditando, setLancamentoEditando] = useState(null);
   const [erro, setErro] = useState('');
 
   const carregarDados = useCallback(async () => {
@@ -49,6 +50,30 @@ function App() {
     }
   }
 
+  function abrirEdicao(lancamento) {
+    setLancamentoEditando({
+      ...lancamento,
+      valor: String(lancamento.valor),
+      data_lancamento: lancamento.data_lancamento?.slice(0, 10) || ''
+    });
+    Modal.getOrCreateInstance(document.getElementById('modalEdicao')).show();
+  }
+
+  async function atualizarLancamento(dados) {
+    try {
+      setSalvando(true);
+      setErro('');
+      await api.put(`/lancamentos/${lancamentoEditando.id}`, dados);
+      Modal.getOrCreateInstance(document.getElementById('modalEdicao')).hide();
+      setLancamentoEditando(null);
+      await carregarDados();
+    } catch (error) {
+      setErro(error.response?.data?.erro || 'Nao foi possivel atualizar o lancamento.');
+    } finally {
+      setSalvando(false);
+    }
+  }
+
   return (
     <main className="app-shell">
       <div className="container py-4">
@@ -77,7 +102,7 @@ function App() {
           {carregando ? (
             <div className="text-center text-secondary py-5">Carregando lancamentos...</div>
           ) : (
-            <TransactionTable lancamentos={lancamentos} />
+            <TransactionTable lancamentos={lancamentos} onEdit={abrirEdicao} />
           )}
         </section>
       </div>
@@ -86,6 +111,13 @@ function App() {
         id="modalCadastro"
         titulo="Cadastrar lancamento"
         onSubmit={cadastrarLancamento}
+        submitting={salvando}
+      />
+      <TransactionFormModal
+        id="modalEdicao"
+        titulo="Editar lancamento"
+        lancamento={lancamentoEditando}
+        onSubmit={atualizarLancamento}
         submitting={salvando}
       />
     </main>

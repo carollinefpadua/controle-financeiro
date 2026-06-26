@@ -8,12 +8,12 @@ const formInicial = {
   data_lancamento: ''
 };
 
-function TransactionFormModal({ id, titulo, lancamento, onSubmit, submitting }) {
+function TransactionFormModal({ id, titulo, lancamento, onSubmit, submitting, resetKey = 0 }) {
   const [form, setForm] = useState(formInicial);
 
   useEffect(() => {
     setForm(lancamento || formInicial);
-  }, [lancamento]);
+  }, [lancamento, resetKey]);
 
   function handleChange(event) {
     const { name, value } = event.target;

@@ -12,6 +12,7 @@ function App() {
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [excluindo, setExcluindo] = useState(false);
+  const [resetCadastro, setResetCadastro] = useState(0);
   const [lancamentoEditando, setLancamentoEditando] = useState(null);
   const [lancamentoExcluindo, setLancamentoExcluindo] = useState(null);
   const [erro, setErro] = useState('');
@@ -45,6 +46,7 @@ function App() {
       setErro('');
       await api.post('/lancamentos', dados);
       Modal.getOrCreateInstance(document.getElementById('modalCadastro')).hide();
+      setResetCadastro((valorAtual) => valorAtual + 1);
       await carregarDados();
     } catch (error) {
       setErro(error.response?.data?.erro || 'Nao foi possivel salvar o lancamento.');
@@ -143,6 +145,7 @@ function App() {
         titulo="Cadastrar lancamento"
         onSubmit={cadastrarLancamento}
         submitting={salvando}
+        resetKey={resetCadastro}
       />
       <TransactionFormModal
         id="modalEdicao"

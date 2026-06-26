@@ -34,6 +34,7 @@ function TransactionTable({ lancamentos, onEdit, onDelete }) {
                 </td>
                 <td>{formatarData(lancamento.data_lancamento)}</td>
                 <td className="text-end">
+                  <div className="table-actions">
                   <button
                     className="btn btn-sm btn-outline-primary"
                     type="button"
@@ -48,6 +49,7 @@ function TransactionTable({ lancamentos, onEdit, onDelete }) {
                   >
                     Excluir
                   </button>
+                  </div>
                 </td>
               </tr>
             ))

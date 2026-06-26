@@ -92,3 +92,44 @@ body {
   border: 0;
   border-radius: 8px;
 }
+
+.table-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  min-width: 136px;
+}
+
+.table-actions .btn {
+  min-width: 64px;
+}
+
+@media (max-width: 767.98px) {
+  .container {
+    padding-right: 1rem;
+    padding-left: 1rem;
+  }
+
+  .app-header,
+  .section-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .app-header .btn {
+    width: 100%;
+  }
+
+  .summary-card {
+    min-height: 108px;
+  }
+
+  .section-heading {
+    padding: 1rem;
+  }
+
+  .transaction-table table {
+    min-width: 720px;
+  }
+}

@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Modal } from 'bootstrap';
 import SummaryCards from './components/SummaryCards';
 import TransactionTable from './components/TransactionTable';
+import TransactionFormModal from './components/TransactionFormModal';
 import api from './services/api';
 
 function App() {
   const [lancamentos, setLancamentos] = useState([]);
   const [resumo, setResumo] = useState({ receitas: 0, despesas: 0, saldo: 0 });
   const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
 
   const carregarDados = useCallback(async () => {
@@ -32,6 +35,20 @@ function App() {
     carregarDados();
   }, [carregarDados]);
 
+  async function cadastrarLancamento(dados) {
+    try {
+      setSalvando(true);
+      setErro('');
+      await api.post('/lancamentos', dados);
+      Modal.getOrCreateInstance(document.getElementById('modalCadastro')).hide();
+      await carregarDados();
+    } catch (error) {
+      setErro(error.response?.data?.erro || 'Nao foi possivel salvar o lancamento.');
+    } finally {
+      setSalvando(false);
+    }
+  }
+
   return (
     <main className="app-shell">
       <div className="container py-4">
@@ -40,6 +57,9 @@ function App() {
             <h1 className="h3 mb-1">Controle Financeiro Pessoal</h1>
             <p className="text-secondary mb-0">Gerencie receitas, despesas e saldo em um unico lugar.</p>
           </div>
+          <button className="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#modalCadastro">
+            Novo lancamento
+          </button>
         </header>
 
         {erro && <div className="alert alert-danger">{erro}</div>}
@@ -61,6 +81,13 @@ function App() {
           )}
         </section>
       </div>
+
+      <TransactionFormModal
+        id="modalCadastro"
+        titulo="Cadastrar lancamento"
+        onSubmit={cadastrarLancamento}
+        submitting={salvando}
+      />
     </main>
   );
 }

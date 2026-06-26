@@ -1,9 +1,8 @@
 const express = require('express');
+const resumoController = require('../controllers/resumoController');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  res.json({ receitas: 0, despesas: 0, saldo: 0 });
-});
+router.get('/', resumoController.obterResumo);
 
 module.exports = router;
